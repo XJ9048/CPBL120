@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>
+            全勝之路 • 120–0
+        </title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <!-- 固定頁首與說明 -->
+        <header>
+            <button class="brand" onclick="home()">
+                120–0
+                <span>
+                    全勝之路
+                </span>
+            </button>
+            <div>
+                <button onclick="$('guide').showModal()">
+                    玩法說明
+                </button>
+                <button aria-label="設定" onclick="$('prefs').showModal()">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M10 2h4l.6 2.7 2.5 1.5 2.7-.8 2 3.5-2 2v2.2l2 2-2 3.5-2.7-.8-2.5 1.5L14 22h-4l-.6-2.7-2.5-1.5-2.7.8-2-3.5 2-2v-2.2l-2-2 2-3.5 2.7.8 2.5-1.5Z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+        <dialog id="guide">
+            <form method="dialog">
+                <button>
+                    關閉
+                </button>
+            </form>
+            <h2>
+                挑戰 120 勝
+            </h2>
+            <p>
+                從 1990–2026 年的球隊選出 9 名野手、5 名先發、3 名中繼和 1 名終結者。目標是對聯盟平均球隊連贏 120 場。
+            </p>
+            <details open>
+                <summary>
+                    選秀操作
+                </summary>
+                每輪從尚未出現、有可選球員的球隊年度抽一組。同一球員只能選一次。★ 佔洋將名額。點守位或將球員拖到名單或球場上。暫選後可按 × 撤回，確認後進入下一輪。拖動打序或點箭頭排棒次，守位選單可移位或互換。地獄難度只可排棒次。
+                <p>
+                    重轉︰換球隊保留年份，換年份保留球團，兩者都換則同時排除原年份及球團。
+                </p>
+            </details>
+            <details>
+                <summary>
+                    模式與資料顯示
+                </summary>
+                經典模式可看原始數據選人，專家模式會隱藏數據，沙盒可自由選擇陣容。淡色列會標明無法選入的原因。多守位守備率預設顯示第一個有資料的守位，可展開查看。無盜壘嘗試以 0/— 顯示。結算個人成績均取自該年例行賽，球季戰績則是模擬結果。
+            </details>
+            <details>
+                <summary>
+                    入選資格
+                </summary>
+                野手至少 50 打席，守位依當季出賽占比達 20% 或滿 10 場認定。投手至少 10 局，先發出賽占比低於 20% 只可後援，20% 至 60% 可雙棲，高於 60% 只可先發。RP、CP 共用資格。
+                <p>
+                    紅字表示樣本低於標準會略修正至聯盟平均，仍可選入。野手少於 150 打席，投手依純先發、雙棲、純後援分別以該季球隊場數的 50%、37.5%、25% 作為局數門檻。例如120 場時為 60、45、30 局，與遊戲中安排的位置無關。
+                </p>
+            </details>
+            <details>
+                <summary>
+                    數據換算、跨年代比較與能力修正
+                </summary>
+                以當季聯盟環境換算球員表現。打擊參考簡化版的 wRC+。跑壘考量盜壘成功及失敗，損益平衡成功率為69.23%。投球主要參考ERA-、FIP-並少量考慮BABIP。小樣本只下修高於平均的投打跑表現（單向修正）。守備比較同年度同守位的失誤與守備機會，捕手另計阻殺，守備數據小樣本向平均雙向修正。所有能力均未進行球場修正。
+            </details>
+            <details>
+                <summary>
+                    比賽如何決定勝負？
+                </summary>
+                棒次越前面打席權重越高。5 位先發權重相同。權重SP大於CP大於RP。每場雙方共用一個得分基準。結合打線、當日輪值、牛棚與守備算出預期得失分，再依 Poisson 分布分別抽樣。平手逐局延長。
+            </details>
+            <small>
+                非官方球迷作品。資料整理自中華職棒官網、Baseball Reference 及台灣棒球維基館。
+            </small>
+        </dialog>
+        <!-- 勾選 checked 表示預設啟用，已保存的設定會優先套用。 -->
+        <dialog id="prefs">
+            <form method="dialog">
+                <button>
+                    完成
+                </button>
+            </form>
+            <h2>
+                遊戲設定
+            </h2>
+            <label>
+                拉霸動畫
+                <input id="anim" type="checkbox" checked>
+            </label>
+            <label>
+                遊戲音效
+                <input id="sound" type="checkbox" checked>
+            </label>
+            <label>
+                確認選擇
+                <input id="confirmPick" type="checkbox" checked>
+            </label>
+            <label>
+                外觀
+                <select id="theme">
+                    <option value="light">
+                        白天
+                    </option>
+                    <option value="dark">
+                        黑夜
+                    </option>
+                </select>
+            </label>
+            <label>
+                球員列表
+                <select id="layout">
+                    <option value="tabs">
+                        分頁切換
+                    </option>
+                    <option value="stack">
+                        上下排列
+                    </option>
+                </select>
+            </label>
+            <small>
+                已暫選的球員仍需確認或撤回。
+            </small>
+        </dialog>
+        <!-- 首頁模式卡與難度按鈕由 app.js 產生。 -->
+        <section id="landing">
+            <div class="banner">
+                <small>
+                    1990 — 2026　 /　中華職棒
+                </small>
+                <h1>
+                    全勝之路
+                </h1>
+                37 個球季，18 個位置。打造你的不敗陣容。
+                <div class="ball">
+                </div>
+            </div>
+            <div id="menu">
+            </div>
+        </section>
+        <!-- 左側選秀、結算與右側陣容 -->
+        <main hidden id="play">
+            <article>
+                <section id="pickbox">
+                    <div class="between">
+                        <b id="status">
+                        </b>
+                        <button onclick="home()">
+                            回首頁
+                        </button>
+                    </div>
+                    <div id="sandbox" hidden>
+                        <select id="club">
+                        </select>
+                        <input id="search" placeholder="跨隊搜尋姓名、年份" type="search">
+                        <div id="private">
+                        </div>
+                    </div>
+                    <div id="reels">
+                        <strong id="yr">
+                        </strong>
+                        <strong id="tm">
+                        </strong>
+                    </div>
+                    <div id="record">
+                    </div>
+                    <div id="reroll">
+                    </div>
+                    <div id="pending">
+                    </div>
+                    <div id="lists">
+                    </div>
+                </section>
+                <section id="result" hidden>
+                </section>
+                <details>
+                    <summary>
+                        選秀紀錄
+                    </summary>
+                    <div id="history">
+                    </div>
+                </details>
+            </article>
+            <aside>
+                <section>
+                    <div class="between">
+                        <h2 id="count">
+                        </h2>
+                        <small id="foreign">
+                        </small>
+                    </div>
+                    <progress id="progress" max="18">
+                    </progress>
+                    <div id="field">
+                    </div>
+                    <div id="roster">
+                    </div>
+                </section>
+            </aside>
+        </main>
+        <footer>
+            120–0
+        </footer>
+    <!-- 載入順序固定。公開時刪除 admin6.js 及下方載入該檔的一行。 -->
+    <script src="data.js"></script>
+    <script src="physics.js"></script>
+    <script src="app.js"></script>
+    <script src="tables.js"></script>
+    <script src="lineup.js"></script>
+    <script src="results.js"></script>
+    <script src="start.js"></script>
+    <script src="admin6.js"></script>
+</body>
+</html>
