@@ -220,6 +220,7 @@ function start(d, r) {
     tab = 0;
     enter();
     if (lab) {
+        resetPages();
         current = $('club').value;
         render();
     }
@@ -382,7 +383,9 @@ function render() {
         $('yr').textContent = year(current);
         $('tm').textContent = clubName(current);
     }
-    $('record').textContent = lab ? t[1] + ' 勝 ' + t[2] + ' 敗 ' + (t[3] - t[1] - t[2]) + ' 和　勝率 '
+    // 全部球員沒有單一球隊戰績，也不能載入特定球隊主力。
+    if ($('loadTeam')) $('loadTeam').disabled = !t;
+    $('record').textContent = lab && !t ? '1990–2026　／　全部球員' : lab ? t[1] + ' 勝 ' + t[2] + ' 敗 ' + (t[3] - t[1] - t[2]) + ' 和　勝率 '
         + (+t[1] / (+t[1] + +t[2])).toFixed(3) + '　場均得失分 '
         + (t[4] / t[3]).toFixed(2) + ' / '
         + (t[5] / t[3]).toFixed(2) : !t && !complete ? '無合法組合，請回首頁重新選秀。' : '';
