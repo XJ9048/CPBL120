@@ -54,7 +54,43 @@ function finalTable() {
         + resultGrid(orderP, true) + '</div>';
 }
 
+// 沙盒：野手、投手各自記住頁碼。先排完整名單，最後才切頁。
+const PAGE_SIZE = 20;
+const pages = [1, 1];
+
+function resetPages() {
+    pages.fill(1);
+}
+
+function goPage(t, value) {
+    pages[t] = Math.max(1, Math.trunc(Number(value)) || 1);
+    const other = document.getElementById('pool' + (1 - t));
+    const scroll = other && [other.scrollLeft, other.scrollTop];
+    list();
+    if (scroll) $('pool' + (1 - t)).scrollTo(...scroll);
+    const bar = $('pager' + t);
+    if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView();
+}
+
+function pageControls(t, count) {
+    const max = Math.ceil(count / PAGE_SIZE);
+    const page = pages[t] = Math.min(max, pages[t]);
+    const label = t ? '投手' : '野手';
+    const jump = (text, target) => '<button ' + (target < 1 || target > max ? 'disabled' : '')
+        + ' onclick="goPage(' + t + ',' + target + ')">' + text + '</button>';
+    return `<div id="pager${t}" class="pageControls">
+        <small>${label} ${count.toLocaleString('en-US')} 筆</small>
+        ${jump('上一頁', page - 1)}
+        <select aria-label="${label}頁碼" onchange="goPage(${t},this.value)">
+        ${Array.from({length:max}, (_, i) =>
+            '<option value="' + (i+1) + '"' + (page === i+1 ? ' selected' : '') + '>' + (i+1) + ' / ' + max + '</option>').join('')}
+        </select>
+        ${jump('下一頁', page + 1)}
+    </div>`;
+}
+
 function sorted(t, i) {
+    if (lab) pages[t] = 1;
     dir[t] = sort[t] === i ? -dir[t] : -1;
     sort[t] = i;
     list();
@@ -93,7 +129,7 @@ function list() {
         return;
     }
     let q = lab ? $('search').value.trim().replace('La New', 'LaNew') : '', stack = $('layout').value === 'stack';
-    const pool = q ? DB.filter(p => p.n.includes(q)) : group(current);
+    const pool = q ? DB.filter(p => p.n.includes(q)) : lab && current === 'all' ? DB : group(current);
     let h = stack ? '' : ['野手', '投手'].map((v, i) => '<button class="' + (tab === i ? 'on' : '') + '" onclick="tab=' + i + ';list()">' + v + '</button>').join(' ');
     h += ' <small>★ 洋將　淡色為不可選' + (expert ? '' : '　<span class="low">紅字</span>為小樣本') + '</small>';
     for (let t of stack ? [0, 1] : [tab]) {
@@ -105,18 +141,24 @@ function list() {
             continue;
         }
         rows.sort((a, b) => b.ok - a.ok || (expert ? a.p.n.localeCompare(b.p.n, 'zh-TW') : dir[t] * ((parseFloat(a.p.s[sort[t]]) || 0) - (parseFloat(b.p.s[sort[t]]) || 0))));
-        h += '<div class="scroll"><table><tr><th>球員</th><th>' + (t ? '定位' : '守位') + '</th>'
+        if (lab) h += pageControls(t, rows.length);
+        const startIndex = (pages[t] - 1) * PAGE_SIZE;
+        const visible = lab ? rows.slice(startIndex, startIndex + PAGE_SIZE) : rows;
+        h += '<div class="scroll" id="pool' + t + '"><table><tr><th>球員</th>'
+            + (lab ? '<th>年份</th><th>隊伍</th>' : '') + '<th>' + (t ? '定位' : '守位') + '</th>'
             + (expert ? '' : cols[t].map((v, j) => '<th onclick="sorted(' + t + ',' + j + ')">' + v
                 + (sort[t] === j ? (dir[t] > 0 ? ' ↑' : ' ↓') : '') + '</th>').join('')) + '</tr>'
-            + rows.map(({ p, ok }) => {
+            + visible.map(({ p, ok }) => {
                 let why = ok ? '' : A.some(r => r?.id === p.id) ? '已選同一球員' : quota() + p.q > cap ? '洋將已滿' : '位置已滿';
                 let buttons = p.p.map(x => {
                     let i = slots.findIndex((s, j) => s === x && !A[j]);
                     return '<button ' + (!ok || i < 0 ? 'disabled' : 'onclick="add(' + p.u + ',' + i + ')"') + '>' + x + '</button>';
                 }).join('');
                 return '<tr class="' + (ok ? '' : 'blocked') + '" draggable="' + ok + '" data-u="' + p.u + '"><td>'
-                    + (q ? full(p) : name(p))
-                    + (why ? '<br><small>' + why + '</small>' : '') + '</td><td>' + buttons + '</td>'
+                    + name(p)
+                    + (why ? '<br><small>' + why + '</small>' : '') + '</td>'
+                    + (lab ? '<td>' + year(p.t) + '</td><td>' + clubName(p.t) + '</td>' : '')
+                    + '<td>' + buttons + '</td>'
                     + (expert ? '' : cells(p, t)) + '</tr>';
             }).join('') + '</table></div>';
     }
