@@ -678,3 +678,17 @@ footer {
     color: var(--blue);
     margin-bottom: 10px;
 }
+
+/* 沙盒分頁，可直接跳到指定頁。 */
+.pageControls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+.pageControls small { margin-right: auto; }
+.pageControls :is(button,select) { margin: 0; padding: 5px 7px; font-size: 13px; }
+@media (max-width: 410px) {
+    .pageControls small { width: 100%; }
+}
